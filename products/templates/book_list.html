@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+
+{% block title %}Каталог книг - Інтернет-бібліотека{% endblock %}
+
+{% block content %}
+<div class="hero-section text-center">
+    <h1 class="display-4 fw-bold">
+        <i class="bi bi-book-half"></i> Каталог книг
+    </h1>
+    <p class="lead">Досліджуйте світ літератури разом з нами</p>
+    <div class="mt-4">
+        <div class="input-group mx-auto" style="max-width: 600px;">
+            <input type="text" class="form-control form-control-lg" placeholder="Пошук книг за назвою або автором...">
+            <button class="btn btn-light btn-lg" type="button">
+                <i class="bi bi-search"></i> Шукати
+            </button>
+        </div>
+    </div>
+</div>
+
+{% if books %}
+<div class="mb-4">
+    <div class="d-flex justify-content-between align-items-center">
+        <h3><i class="bi bi-collection"></i> Всі книги ({{ books|length }})</h3>
+        <div class="btn-group">
+            <button class="btn btn-outline-secondary"><i class="bi bi-grid"></i></button>
+            <button class="btn btn-outline-secondary"><i class="bi bi-list"></i></button>
+        </div>
+    </div>
+</div>
+
+<div class="row row-cols-1 row-cols-md-3 row-cols-lg-4 g-4">
+    {% for book in books %}
+    <div class="col">
+        <div class="card book-card">
+            {% if book.cover_url %}
+            <img src="{{ book.cover_url }}" class="card-img-top book-cover" alt="{{ book.title }}">
+            {% else %}
+            <div class="book-cover-placeholder">
+                <div class="text-center">
+                    <i class="bi bi-book" style="font-size: 5rem;"></i>
+                    <p class="mt-3 fw-bold">{{ book.title|truncatewords:3 }}</p>
+                </div>
+            </div>
+            {% endif %}
+            
+            <div class="card-body">
+                <h5 class="card-title">{{ book.title|truncatewords:6 }}</h5>
+                <p class="text-muted mb-2">
+                    <i class="bi bi-person"></i> {{ book.author }}
+                </p>
+                
+                {% if book.genre %}
+                <span class="badge badge-genre mb-2">{{ book.genre }}</span>
+                {% endif %}
+                
+                <p class="card-text small text-muted">
+                    {{ book.description|truncatewords:15 }}
+                </p>
+                
+                <div class="d-flex justify-content-between align-items-center mt-3">
+                    {% if book.is_available %}
+                    <small class="text-success">
+                        <i class="bi bi-check-circle-fill"></i> Доступно: {{ book.copies_available }}
+                    </small>
+                    {% else %}
+                    <small class="text-danger">
+                        <i class="bi bi-x-circle-fill"></i> Немає в наявності
+                    </small>
+                    {% endif %}
+                    
+                    {% if book.year %}
+                    <small class="text-muted">{{ book.year }} р.</small>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="card-footer bg-white border-0 pb-3">
+                <a href="{% url 'book_detail' book.pk %}" class="btn btn-primary w-100">
+                    <i class="bi bi-eye"></i> Детальніше
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Pagination -->
+{% if is_paginated %}
+<nav class="mt-5">
+    <ul class="pagination justify-content-center">
+        {% if page_obj.has_previous %}
+        <li class="page-item">
+            <a class="page-link" href="?page=1">&laquo; Перша</a>
+        </li>
+        <li class="page-item">
+            <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Назад</a>
+        </li>
+        {% endif %}
+        
+        <li class="page-item active">
+            <span class="page-link">{{ page_obj.number }} з {{ page_obj.paginator.num_pages }}</span>
+        </li>
+        
+        {% if page_obj.has_next %}
+        <li class="page-item">
+            <a class="page-link" href="?page={{ page_obj.next_page_number }}">Вперед</a>
+        </li>
+        <li class="page-item">
+            <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}">Остання &raquo;</a>
+        </li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+
+{% else %}
+<div class="alert alert-info text-center" role="alert">
+    <i class="bi bi-info-circle fs-1 d-block mb-3"></i>
+    <h4>Книг поки немає в бібліотеці</h4>
+    <p>Додайте книги через адмін-панель або запустіть команду для заповнення тестовими даними</p>
+    <code class="d-block mt-3">python manage.py populate_books</code>
+</div>
+{% endif %}
+{% endblock %}

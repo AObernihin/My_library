@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+
+{% block title %}{{ book.title }} - Інтернет-бібліотека{% endblock %}
+
+{% block content %}
+<div class="row mb-3">
+    <div class="col">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'book_list' %}"><i class="bi bi-house"></i> Головна</a></li>
+                <li class="breadcrumb-item active">{{ book.title|truncatewords:5 }}</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-4 mb-4">
+        <div class="card border-0 shadow-lg">
+            {% if book.cover_url %}
+            <img src="{{ book.cover_url }}" class="card-img-top" alt="{{ book.title }}" style="height: 600px; object-fit: cover;">
+            {% else %}
+            <div class="bg-gradient d-flex align-items-center justify-content-center" style="height: 600px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                <div class="text-center text-white">
+                    <i class="bi bi-book" style="font-size: 8rem;"></i>
+                    <h4 class="mt-3">{{ book.title }}</h4>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+        
+        {% if book.is_available %}
+        <div class="d-grid gap-2 mt-3">
+            <button class="btn btn-primary btn-lg">
+                <i class="bi bi-bookmark-plus"></i> Взяти книгу
+            </button>
+            <button class="btn btn-outline-secondary">
+                <i class="bi bi-heart"></i> Додати в обране
+            </button>
+        </div>
+        {% else %}
+        <div class="alert alert-danger mt-3">
+            <i class="bi bi-exclamation-triangle"></i> Книга тимчасово недоступна
+        </div>
+        {% endif %}
+    </div>
+    
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-lg mb-4">
+            <div class="card-body p-4">
+                <div class="mb-4">
+                    <h1 class="display-5 mb-3">{{ book.title }}</h1>
+                    <h4 class="text-muted">
+                        <i class="bi bi-person-fill"></i> {{ book.author }}
+                    </h4>
+                </div>
+                
+                <div class="row mb-4">
+                    {% if book.genre %}
+                    <div class="col-md-4 mb-3">
+                        <div class="d-flex align-items-center">
+                            <i class="bi bi-tag-fill text-primary fs-3 me-3"></i>
+                            <div>
+                                <small class="text-muted d-block">Жанр</small>
+                                <strong>{{ book.genre }}</strong>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    {% if book.year %}
+                    <div class="col-md-4 mb-3">
+                        <div class="d-flex align-items-center">
+                            <i class="bi bi-calendar-event text-primary fs-3 me-3"></i>
+                            <div>
+                                <small class="text-muted d-block">Рік видання</small>
+                                <strong>{{ book.year }}</strong>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    {% if book.pages %}
+                    <div class="col-md-4 mb-3">
+                        <div class="d-flex align-items-center">
+                            <i class="bi bi-file-text text-primary fs-3 me-3"></i>
+                            <div>
+                                <small class="text-muted d-block">Сторінок</small>
+                                <strong>{{ book.pages }}</strong>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    {% if book.publisher %}
+                    <div class="col-md-4 mb-3">
+                        <div class="d-flex align-items-center">
+                            <i class="bi bi-building text-primary fs-3 me-3"></i>
+                            <div>
+                                <small class="text-muted d-block">Видавництво</small>
+                                <strong>{{ book.publisher }}</strong>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    <div class="col-md-4 mb-3">
+                        <div class="d-flex align-items-center">
+                            <i class="bi bi-stack text-primary fs-3 me-3"></i>
+                            <div>
+                                <small class="text-muted d-block">Доступно примірників</small>
+                                <strong>{{ book.copies_available }}</strong>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    {% if book.isbn %}
+                    <div class="col-md-4 mb-3">
+                        <div class="d-flex align-items-center">
+                            <i class="bi bi-upc-scan text-primary fs-3 me-3"></i>
+                            <div>
+                                <small class="text-muted d-block">ISBN</small>
+                                <strong>{{ book.isbn }}</strong>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <hr class="my-4">
+                
+                <div class="mb-4">
+                    <h4 class="mb-3"><i class="bi bi-info-circle"></i> Про книгу</h4>
+                    <p class="lead text-justify" style="line-height: 1.8;">{{ book.description }}</p>
+                </div>
+                
+                <div class="alert alert-light border">
+                    <div class="d-flex align-items-center">
+                        <i class="bi bi-clock-history fs-3 text-muted me-3"></i>
+                        <div>
+                            <small class="text-muted d-block">Додано в бібліотеку</small>
+                            <strong>{{ book.created_at|date:"d.m.Y о H:i" }}</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card border-0 shadow-lg">
+            <div class="card-body">
+                <h5 class="card-title"><i class="bi bi-star-fill text-warning"></i> Відгуки читачів</h5>
+                <p class="text-muted">Функціонал відгуків буде додано в наступній версії</p>
+            </div>
+        </div>
+        
+        <div class="mt-4">
+            <a href="{% url 'book_list' %}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Назад до каталогу
+            </a>
+        </div>
+    </div>
+</div>
+
+<hr class="my-5">
+
+<div class="row">
+    <div class="col">
+        <h3><i class="bi bi-bookmark-star"></i> Схожі книги</h3>
+        <p class="text-muted">Тут будуть рекомендації на основі жанру та автора</p>
+    </div>
+</div>
+{% endblock %}
